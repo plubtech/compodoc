@@ -12,6 +12,7 @@ import { StringifyObjectLiteralExpression } from '../../../../../utils/object-li
 
 import DependenciesEngine from '../../../../engines/dependencies.engine';
 import Configuration from '../../../../configuration';
+import { AiDocumentationEngine } from '../../../../engines/ai-documentation.engine';
 import { StringifyArrowFunction } from '../../../../../utils/arrow-function.util';
 import { getNodeDecorators, nodeHasDecorator } from '../../../../../utils/node.util';
 import { markedAcl } from '../../../../../utils/marked.acl';
@@ -21,7 +22,7 @@ const crypto = require('crypto');
 export class ClassHelper {
     private jsdocParserUtil = new JsdocParserUtil();
 
-    constructor(private typeChecker: ts.TypeChecker) {}
+    constructor(private typeChecker: ts.TypeChecker) { }
 
     /**
      * HELPERS
@@ -113,9 +114,8 @@ export class ClassHelper {
                     if (_result.data.type === 'class') {
                         path = 'classe';
                     }
-                    return `${argu.name}${this.getOptionalString(arg)}: <a href="../${path}s/${
-                        _result.data.name
-                    }.html">${argu.type}</a>`;
+                    return `${argu.name}${this.getOptionalString(arg)}: <a href="../${path}s/${_result.data.name
+                        }.html">${argu.type}</a>`;
                 } else {
                     let path = AngularVersionUtil.getApiLink(
                         _result.data,
@@ -161,9 +161,8 @@ export class ClassHelper {
                         if (_result.data.type === 'class') {
                             path = 'classe';
                         }
-                        return `${arg.name}${this.getOptionalString(arg)}: <a href="../${path}s/${
-                            _result.data.name
-                        }.html">${arg.type}</a>`;
+                        return `${arg.name}${this.getOptionalString(arg)}: <a href="../${path}s/${_result.data.name
+                            }.html">${arg.type}</a>`;
                     } else {
                         let path = AngularVersionUtil.getApiLink(
                             _result.data,
@@ -456,7 +455,7 @@ export class ClassHelper {
     private isModuleDecorator(decorator) {
         return decorator.expression.expression
             ? decorator.expression.expression.text === 'NgModule' ||
-                  decorator.expression.expression.text === 'Module'
+            decorator.expression.expression.text === 'Module'
             : false;
     }
 
@@ -1223,6 +1222,24 @@ export class ClassHelper {
 
         jsdoctags = this.jsdocParserUtil.getJSDocs(property);
 
+        if ((!jsdoctags || jsdoctags.length === 0) && !property.jsDoc && Configuration.mainData.aiJsdoc) {
+            console.log(`DEBUG: visitProperty visiting ${result.name} - flagging for AI`);
+            const sourceCode = property.getText(sourceFile);
+
+            let decorators = [];
+            if (nodeHasDecorator(property)) {
+                decorators = getNodeDecorators(property).map(d => d.getText(sourceFile));
+            }
+
+            AiDocumentationEngine.getInstance().addToQueue({
+                name: result.name || 'property',
+                type: 'property',
+                sourceCode: sourceCode,
+                decorators: decorators,
+                enclosingClass: 'Class'
+            }, result);
+        }
+
         if (property.jsDoc) {
             const comment = this.jsdocParserUtil.getMainCommentOfNode(property, sourceFile);
             const cleanedDescription = this.jsdocParserUtil.parseComment(comment);
@@ -1340,6 +1357,24 @@ export class ClassHelper {
         };
         let jsdoctags = this.jsdocParserUtil.getJSDocs(method);
 
+        if ((!jsdoctags || jsdoctags.length === 0) && Configuration.mainData.aiJsdoc) {
+            console.log(`DEBUG: visitMethodDeclaration visiting ${result.name} - flagging for AI`);
+            const sourceCode = method.getText(sourceFile);
+
+            let decorators = [];
+            if (nodeHasDecorator(method)) {
+                decorators = getNodeDecorators(method).map(d => d.getText(sourceFile));
+            }
+
+            AiDocumentationEngine.getInstance().addToQueue({
+                name: method.name.text,
+                type: 'method',
+                sourceCode: sourceCode,
+                decorators: decorators,
+                enclosingClass: 'Class'
+            }, result);
+        }
+
         if (typeof method.type === 'undefined') {
             // Try to get inferred type
             if (method.symbol) {
@@ -1355,7 +1390,7 @@ export class ClassHelper {
                             const returnType = signature.getReturnType();
                             result.returnType = this.typeChecker.typeToString(returnType);
                             // tslint:disable-next-line:no-empty
-                        } catch (error) {}
+                        } catch (error) { }
                     }
                 }
             }
@@ -1535,8 +1570,8 @@ export class ClassHelper {
             _return.name = isInputConfigStringLiteral
                 ? inArgs[0].text
                 : hasAlias
-                  ? getAliasProperty().initializer.text
-                  : property.name.text;
+                    ? getAliasProperty().initializer.text
+                    : property.name.text;
         } else {
             _return.name = property.name.text;
         }
@@ -1626,8 +1661,8 @@ export class ClassHelper {
         _return.argsDecorator =
             inArgs.length > 1
                 ? inArgs[1].elements.map(prop => {
-                      return prop.text;
-                  })
+                    return prop.text;
+                })
                 : [];
         _return.deprecated = false;
         _return.deprecationMessage = '';

@@ -95,11 +95,12 @@ export class Configuration implements ConfigurationInterface {
         angularProject: false,
         angularJSProject: false,
         language: COMPODOC_DEFAULTS.language,
-        maxSearchResults: 15
+        maxSearchResults: 15,
+        aiJsdoc: COMPODOC_DEFAULTS.aiJsdoc
     };
 
     private static instance: Configuration;
-    private constructor() {}
+    private constructor() { }
     public static getInstance() {
         if (!Configuration.instance) {
             Configuration.instance = new Configuration();

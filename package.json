@@ -1,7 +1,10 @@
 {
-    "name": "@compodoc/compodoc",
-    "version": "1.1.32",
+    "name": "@plubtech/compodoc",
+    "version": "1.1.33",
     "description": "The missing documentation tool for your Angular application",
+    "publishConfig": {
+        "registry": "https://npm.pkg.github.com/"
+    },
     "main": "dist/index.js",
     "bin": {
         "compodoc": "./bin/index-cli.js"
@@ -49,22 +52,6 @@
         "test-refactoring": "cross-env nyc --nycrc-path=.nycrc-refactoring --reporter=lcov --report-dir=coverage-refactoring mocha --config src-refactored/.mocharc.json",
         "build-refactoring": "rollup -c rollup/rollup.config-refactored.mjs --bundleConfigAsCjs",
         "lint-refactoring": "eslint src-refactored/**/*.ts"
-    },
-    "watch": {
-        "build": {
-            "patterns": [
-                "src/**/*.ts"
-            ],
-            "extensions": "js,ts",
-            "quiet": true
-        },
-        "build-refactoring": {
-            "patterns": [
-                "src-refactored/**/*.ts"
-            ],
-            "extensions": "js,ts",
-            "quiet": true
-        }
     },
     "repository": {
         "type": "git",
@@ -133,48 +120,6 @@
         "ts-morph": "^27.0.0",
         "uuid": "11.1.0",
         "vis-network": "^10.0.2"
-    },
-    "devDependencies": {
-        "@istanbuljs/nyc-config-typescript": "1.0.2",
-        "@playwright/test": "1.56.1",
-        "@rollup/plugin-typescript": "12.3.0",
-        "@types/archiver": "^6.0.4",
-        "@types/chai": "5.2.3",
-        "@types/fs-extra": "11.0.4",
-        "@types/lodash": "4.17.20",
-        "@types/marked": "6.0.0",
-        "@types/mocha": "10.0.10",
-        "@types/node": "24.9.2",
-        "@types/polka": "^0.5.8",
-        "@types/semver": "7.7.1",
-        "@types/traverse": "0.6.37",
-        "@typescript-eslint/eslint-plugin": "7.18.0",
-        "@typescript-eslint/parser": "7.18.0",
-        "archiver": "^7.0.1",
-        "auto-changelog": "2.5.0",
-        "chai": "4.4.1",
-        "codecov": "3.8.3",
-        "cpx2": "^8.0.0",
-        "cross-env": "10.1.0",
-        "eslint": "8.56.0",
-        "husky": "9.1.7",
-        "lcov-result-merger": "5.0.1",
-        "madge": "8.0.0",
-        "mocha": "11.7.4",
-        "nodemon": "3.1.10",
-        "npm-watch": "0.13.0",
-        "nyc": "17.1.0",
-        "prettier": "3.6.2",
-        "pretty-quick": "4.2.2",
-        "rimraf": "6.0.1",
-        "rollup": "4.52.5",
-        "rollup-plugin-typescript2": "0.36.0",
-        "sinon": "21.0.0",
-        "sonar-scanner": "3.1.0",
-        "source-map-support": "0.5.21",
-        "supertest": "7.1.4",
-        "ts-node": "10.9.2",
-        "tslib": "2.8.1"
     },
     "collective": {
         "type": "opencollective",

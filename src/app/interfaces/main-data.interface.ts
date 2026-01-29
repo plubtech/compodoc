@@ -87,4 +87,5 @@ export interface MainDataInterface {
     angularJSProject: boolean;
     language: string;
     maxSearchResults: number;
+    aiJsdoc: boolean;
 }

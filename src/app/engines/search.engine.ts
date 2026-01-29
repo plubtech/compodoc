@@ -21,7 +21,7 @@ export class SearchEngine {
     public amountOfMemory = 0;
 
     private static instance: SearchEngine;
-    private constructor() {}
+    private constructor() { }
     public static getInstance() {
         if (!SearchEngine.instance) {
             SearchEngine.instance = new SearchEngine();
@@ -60,7 +60,7 @@ export class SearchEngine {
         }
     }
 
-    public generateSearchIndexJson(outputFolder: string): Promise {
+    public generateSearchIndexJson(outputFolder: string): Promise<any> {
         let that = this;
         let searchIndex = lunr(function () {
             /* tslint:disable:no-invalid-this */

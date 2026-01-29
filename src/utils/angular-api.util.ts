@@ -5,7 +5,7 @@ const AngularAPIs: Array<IAngularMainApi> = require('../src/data/api-list.json')
 
 export class AngularApiUtil {
     private static instance: AngularApiUtil;
-    private constructor() {}
+    private constructor() { }
     public static getInstance() {
         if (!AngularApiUtil.instance) {
             AngularApiUtil.instance = new AngularApiUtil();
@@ -23,6 +23,7 @@ export class AngularApiUtil {
             });
         });
         return {
+            score: 0,
             source: 'external',
             data: foundedApi
         };

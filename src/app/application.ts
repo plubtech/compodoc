@@ -23,6 +23,7 @@ import I18nEngine from './engines/i18n.engine';
 import MarkdownEngine, { markdownReadedDatas } from './engines/markdown.engine';
 import NgdEngine from './engines/ngd.engine';
 import SearchEngine from './engines/search.engine';
+import { AiDocumentationEngine } from './engines/ai-documentation.engine';
 
 import { AngularDependencies } from './compiler/angular-dependencies';
 import { AngularJSDependencies } from './compiler/angularjs-dependencies';
@@ -84,6 +85,7 @@ export class Application {
      * @param options An object containing the options that should be used.
      */
     constructor(options?: Object) {
+        console.log('DEBUG: Application constructor called');
         for (let option in options) {
             if (typeof Configuration.mainData[option] !== 'undefined') {
                 Configuration.mainData[option] = options[option];
@@ -342,7 +344,7 @@ export class Application {
                                     depth: 0,
                                     pageType: COMPODOC_DEFAULTS.PAGE_TYPES.ROOT
                                 });
-                                
+
                                 // If overview is not disabled, also create separate overview page
                                 if (!Configuration.mainData.disableOverview) {
                                     Configuration.addPage({
@@ -375,34 +377,34 @@ export class Application {
                             loop();
                         }
                     ).catch(errorMessage => {
-                            logger.warn(errorMessage);
-                            logger.warn(`Continuing without ${markdowns[i].toUpperCase()}.md file`);
-                            if (markdowns[i] === 'readme') {
-                                if (!Configuration.mainData.disableOverview) {
-                                    Configuration.addPage({
-                                        name: 'index',
-                                        id: 'index',
-                                        context: 'overview',
-                                        depth: 0,
-                                        pageType: COMPODOC_DEFAULTS.PAGE_TYPES.ROOT
-                                    });
-                                } else {
-                                    // When README doesn't exist and overview is disabled,
-                                    // generate overview page anyway but show warning
-                                    logger.warn('No README.md found and --disableOverview is enabled.');
-                                    logger.warn('Generating overview page as landing page. Consider adding a README.md file.');
-                                    Configuration.addPage({
-                                        name: 'index',
-                                        id: 'index',
-                                        context: 'overview',
-                                        depth: 0,
-                                        pageType: COMPODOC_DEFAULTS.PAGE_TYPES.ROOT
-                                    });
-                                }
+                        logger.warn(errorMessage);
+                        logger.warn(`Continuing without ${markdowns[i].toUpperCase()}.md file`);
+                        if (markdowns[i] === 'readme') {
+                            if (!Configuration.mainData.disableOverview) {
+                                Configuration.addPage({
+                                    name: 'index',
+                                    id: 'index',
+                                    context: 'overview',
+                                    depth: 0,
+                                    pageType: COMPODOC_DEFAULTS.PAGE_TYPES.ROOT
+                                });
+                            } else {
+                                // When README doesn't exist and overview is disabled,
+                                // generate overview page anyway but show warning
+                                logger.warn('No README.md found and --disableOverview is enabled.');
+                                logger.warn('Generating overview page as landing page. Consider adding a README.md file.');
+                                Configuration.addPage({
+                                    name: 'index',
+                                    id: 'index',
+                                    context: 'overview',
+                                    depth: 0,
+                                    pageType: COMPODOC_DEFAULTS.PAGE_TYPES.ROOT
+                                });
                             }
-                            i++;
-                            loop();
                         }
+                        i++;
+                        loop();
+                    }
                     );
                 } else {
                     resolve(true);
@@ -517,6 +519,9 @@ export class Application {
     private getDependenciesData(): void {
         logger.info('Get dependencies data');
 
+        // Initialize AI Documentation Engine here, AFTER CLI options have been processed
+        AiDocumentationEngine.getInstance().init();
+
         /**
          * AngularJS detection strategy :
          * - if in package.json
@@ -543,13 +548,15 @@ export class Application {
 
         let dependenciesData = crawler.getDependencies();
 
-        DependenciesEngine.init(dependenciesData);
+        AiDocumentationEngine.getInstance().processQueue().then(() => {
+            DependenciesEngine.init(dependenciesData);
 
-        Configuration.mainData.routesLength = RouterParserUtil.routesLength();
+            Configuration.mainData.routesLength = RouterParserUtil.routesLength();
 
-        this.printStatistics();
+            this.printStatistics();
 
-        this.prepareEverything();
+            this.prepareEverything();
+        });
     }
 
     private prepareJustAFewThings(diffCrawledData): void {
@@ -634,10 +641,10 @@ export class Application {
                             this.endCallback();
                             logger.info(
                                 'Documentation generated in ' +
-                                    Configuration.mainData.output +
-                                    ' in ' +
-                                    this.getElapsedTime() +
-                                    ' seconds'
+                                Configuration.mainData.output +
+                                ' in ' +
+                                this.getElapsedTime() +
+                                ' seconds'
                             );
                             if (Configuration.mainData.serve) {
                                 logger.info(
@@ -828,10 +835,10 @@ export class Application {
                             this.endCallback();
                             logger.info(
                                 'Documentation generated in ' +
-                                    Configuration.mainData.output +
-                                    ' in ' +
-                                    this.getElapsedTime() +
-                                    ' seconds'
+                                Configuration.mainData.output +
+                                ' in ' +
+                                this.getElapsedTime() +
+                                ' seconds'
                             );
                             if (Configuration.mainData.serve) {
                                 logger.info(
@@ -1358,7 +1365,7 @@ export class Application {
         if (!FileEngine.existsSync(templatePath)) {
             const err = `Cannot read template for ${component.name}`;
             logger.error(err);
-            return new Promise((resolve, reject) => {});
+            return new Promise((resolve, reject) => { });
         }
 
         return FileEngine.get(templatePath).then(
@@ -2512,7 +2519,7 @@ at least one config for the 'info' or 'source' tab in --navTabConfig.`);
 
     private processTemplatePlayground(): void {
         logger.info('Process template playground');
-        
+
         // Create template playground page
         const templatePlaygroundPage = {
             name: 'template-playground',
@@ -2605,7 +2612,7 @@ at least one config for the 'info' or 'source' tab in --navTabConfig.`);
         }
     });
 })();`;
-        
+
         // Ensure js directory exists
         const jsDir = path.join(Configuration.mainData.output, 'js');
         if (!fs.existsSync(jsDir)) {
@@ -2655,7 +2662,7 @@ at least one config for the 'info' or 'source' tab in --navTabConfig.`);
 .features li, .usage li {
     margin: 8px 0;
 }`;
-        
+
         // Ensure styles directory exists
         const stylesDir = path.join(Configuration.mainData.output, 'styles');
         if (!fs.existsSync(stylesDir)) {
@@ -2676,7 +2683,7 @@ at least one config for the 'info' or 'source' tab in --navTabConfig.`);
                     if (Configuration.mainData.templatePlayground) {
                         this.processTemplatePlayground();
                     }
-                    
+
                     if (Configuration.mainData.additionalPages.length > 0) {
                         this.processAdditionalPages();
                     } else {
@@ -2851,12 +2858,12 @@ at least one config for the 'info' or 'source' tab in --navTabConfig.`);
         const onComplete = () => {
             logger.info(
                 'Documentation generated in ' +
-                    Configuration.mainData.output +
-                    ' in ' +
-                    this.getElapsedTime() +
-                    ' seconds using ' +
-                    Configuration.mainData.theme +
-                    ' theme'
+                Configuration.mainData.output +
+                ' in ' +
+                this.getElapsedTime() +
+                ' seconds using ' +
+                Configuration.mainData.theme +
+                ' theme'
             );
             if (Configuration.mainData.serve) {
                 logger.info(
@@ -2943,8 +2950,8 @@ at least one config for the 'info' or 'source' tab in --navTabConfig.`);
                                 path.resolve(cwd + path.sep + Configuration.mainData.customLogo),
                                 path.resolve(
                                     finalOutput +
-                                        '/images/' +
-                                        Configuration.mainData.customLogo.split('/').pop()
+                                    '/images/' +
+                                    Configuration.mainData.customLogo.split('/').pop()
                                 ),
                                 errorCopyLogo => {
                                     // tslint:disable-line

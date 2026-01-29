@@ -202,6 +202,7 @@ Note: Certain tabs will only be shown if applicable to a given dependency`,
                 'Max search results on the results page. To show all results, set to 0',
                 COMPODOC_DEFAULTS.maxSearchResults
             )
+            .option('--ai-jsdoc', 'Enable AI JSDoc generation')
             .allowExcessArguments()
             .parse(process.argv);
 
@@ -562,7 +563,7 @@ Note: Certain tabs will only be shown if applicable to a given dependency`,
         if (programOptions.disableFilePath) {
             Configuration.mainData.disableFilePath = programOptions.disableFilePath;
         }
-      
+
         if (configFile.disableOverview) {
             Configuration.mainData.disableOverview = configFile.disableOverview;
         }
@@ -582,6 +583,17 @@ Note: Certain tabs will only be shown if applicable to a given dependency`,
             Configuration.mainData.disableGraph = true;
             Configuration.mainData.disableCoverage = true;
         }
+
+        if (configFile.aiJsdoc) {
+            Configuration.mainData.aiJsdoc = configFile.aiJsdoc;
+        }
+        if (programOptions.aiJsdoc) {
+            Configuration.mainData.aiJsdoc = programOptions.aiJsdoc;
+        }
+
+        console.log('DEBUG: programOptions.aiJsdoc:', programOptions.aiJsdoc);
+        console.log('DEBUG: Configuration.mainData.aiJsdoc:', Configuration.mainData.aiJsdoc);
+        console.log('DEBUG: env.COMPODOC_AI_PROVIDER:', process.env.COMPODOC_AI_PROVIDER);
 
         if (configFile.customFavicon) {
             Configuration.mainData.customFavicon = configFile.customFavicon;

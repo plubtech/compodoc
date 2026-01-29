@@ -24,8 +24,8 @@ export class JsdocParserUtil {
     }
 
     isTopmostModuleDeclaration(node: ts.ModuleDeclaration): boolean {
-        if (node.nextContainer && node.nextContainer.kind === ts.SyntaxKind.ModuleDeclaration) {
-            let next = <ts.ModuleDeclaration>node.nextContainer;
+        if ((node as any).nextContainer && (node as any).nextContainer.kind === ts.SyntaxKind.ModuleDeclaration) {
+            let next = <ts.ModuleDeclaration>(node as any).nextContainer;
             if (node.name.end + 1 === next.name.pos) {
                 return false;
             }
@@ -123,7 +123,7 @@ export class JsdocParserUtil {
                     }
                     break; // Only check the first non-empty line
                 }
-                
+
                 if (!exampleHasCodeFence) {
                     line = '```html';
                 } else {
@@ -211,15 +211,15 @@ export class JsdocParserUtil {
         const parent = node.parent;
         const isInitializerOfVariableDeclarationInStatement =
             this.isVariableLike(parent) &&
-            parent.initializer === node &&
+            (parent as any).initializer === node &&
             ts.isVariableStatement(parent.parent.parent);
         const isVariableOfVariableDeclarationStatement =
             this.isVariableLike(node) && ts.isVariableStatement(parent.parent);
         const variableStatementNode = isInitializerOfVariableDeclarationInStatement
             ? parent.parent.parent
             : isVariableOfVariableDeclarationStatement
-            ? parent.parent
-            : undefined;
+                ? parent.parent
+                : undefined;
         if (variableStatementNode) {
             cache = this.getJSDocsWorker(variableStatementNode, cache);
         }
@@ -247,11 +247,11 @@ export class JsdocParserUtil {
             cache = _.concat(cache, this.getJSDocParameterTags(node));
         }
 
-        if (this.isVariableLike(node) && node.initializer) {
-            cache = _.concat(cache, node.initializer.jsDoc);
+        if (this.isVariableLike(node) && (node as any).initializer) {
+            cache = _.concat(cache, (node as any).initializer.jsDoc);
         }
 
-        cache = _.concat(cache, node.jsDoc);
+        cache = _.concat(cache, (node as any).jsDoc);
 
         return cache;
     }
@@ -281,8 +281,8 @@ export class JsdocParserUtil {
                     if (typeof t.parameterName !== 'undefined') {
                         return t.parameterName.text === name;
                     } else if (typeof t.name !== 'undefined') {
-                        if (typeof t.name.escapedText !== 'undefined') {
-                            return t.name.escapedText === name;
+                        if (typeof (t.name as any).escapedText !== 'undefined') {
+                            return (t.name as any).escapedText === name;
                         }
                     }
                 }
